@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Form Filler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════ HEADER ══════════════════════════════ -->
+  <header class="header">
+    <div class="header-logo">
+      <div class="logo-glyph">
+        <span class="logo-spark">⚡</span>
+      </div>
+      <div class="header-titles">
+        <span class="header-title">AI Form Filler</span>
+        <span class="header-sub">Powered by Groq</span>
+      </div>
+    </div>
+    <button id="btnDarkMode" class="icon-btn" title="Toggle dark mode">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </header>
+
+  <div class="divider"></div>
+
+  <div class="scroll-body">
+
+    <!-- ══════════════════════════════ STATUS BAR ══════════════════════════ -->
+    <div id="statusBar" class="status-bar hidden">
+      <span id="statusIcon">⚙️</span>
+      <span id="statusText">Scanning form…</span>
+    </div>
+
+    <!-- ══════════════════════════════ SECTION 1: API KEY ══════════════════ -->
+    <section class="section">
+      <div class="section-label">
+        <span class="section-num">01</span>
+        <span>Groq API Key</span>
+        <a href="https://console.groq.com/keys" target="_blank" class="link-badge">Get free key ↗</a>
+      </div>
+      <div class="input-group key-group">
+        <input
+          type="password"
+          id="apiKeyInput"
+          class="input"
+          placeholder="gsk_••••••••••••••••••••••••••••••••"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="btnToggleKey" class="icon-btn" title="Show/hide key">
+          <svg id="eyeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div id="keySavedBadge" class="saved-badge hidden">✓ Key saved locally</div>
+    </section>
+
+    <!-- ══════════════════════════════ SECTION 2: MODEL ════════════════════ -->
+    <section class="section">
+      <div class="section-label">
+        <span class="section-num">02</span>
+        <span>Model</span>
+        <span class="badge-free">Free Tier</span>
+      </div>
+      <div class="select-wrapper">
+        <select id="modelSelect" class="select">
+          <option value="llama-3.1-8b-instant" selected>⚡ llama-3.1-8b-instant — Fast & Free</option>
+          <option value="llama-3.3-70b-versatile">🧠 llama-3.3-70b-versatile — Smart</option>
+          <option value="mixtral-8x7b-32768">🌀 mixtral-8x7b-32768 — Balanced</option>
+          <option value="gemma-7b-it">💎 gemma-7b-it — Lightweight</option>
+        </select>
+        <span class="select-arrow">▾</span>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════ SECTION 3: CONTEXT ══════════════════ -->
+    <section class="section">
+      <div class="section-label">
+        <span class="section-num">03</span>
+        <span>Your Context</span>
+        <span class="hint">Resume / bio / preferences</span>
+      </div>
+      <textarea
+        id="contextInput"
+        class="textarea"
+        rows="4"
+        placeholder="Paste your resume, bio, or instructions here. The AI will use this to answer form questions accurately…"
+        spellcheck="true"
+      ></textarea>
+      <div class="char-count"><span id="charCount">0</span> / 2000</div>
+    </section>
+
+    <!-- ══════════════════════════════ SECTION 4: ACTIONS ══════════════════ -->
+    <section class="section">
+      <div class="section-label">
+        <span class="section-num">04</span>
+        <span>Actions</span>
+      </div>
+      <div class="action-grid">
+        <button id="btnScan" class="btn btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Scan Form
+        </button>
+        <button id="btnGenerate" class="btn btn-secondary" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Generate
+        </button>
+      </div>
+      <button id="btnFill" class="btn btn-primary" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Fill Form Now
+      </button>
+    </section>
+
+    <!-- ══════════════════════════════ SECTION 5: PREVIEW ══════════════════ -->
+    <section id="previewSection" class="section hidden">
+      <div class="section-label">
+        <span class="section-num">05</span>
+        <span>Answer Preview</span>
+        <div class="preview-actions">
+          <button id="btnRegenAll" class="micro-btn" title="Regenerate all answers">↺ Regen All</button>
+        </div>
+      </div>
+      <div id="previewList" class="preview-list"></div>
+    </section>
+
+  </div><!-- /scroll-body -->
+
+  <!-- ══════════════════════════════ TOAST ══════════════════════════════ -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ══════════════════════════════ LOADER OVERLAY ══════════════════════ -->
+  <div id="loaderOverlay" class="loader-overlay hidden">
+    <div class="loader-card">
+      <div class="loader-ring"></div>
+      <div class="loader-text" id="loaderText">Generating answers…</div>
+    </div>
+  </div>
+
+  <script src="field-descriptors.js"></script>
+  <script src="generation-planner.js"></script>
+  <script src="generation-response-parser.js"></script>
+  <script src="extension-bridge.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
