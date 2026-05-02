@@ -2,6 +2,12 @@
 
 AI Form Filler Extension is a Chrome extension that scans forms, generates answers with Groq, and fills fields without auto-submitting the page.
 
+## Marketing Kit
+
+![AI Form Filler marketing overview](./assets/marketing/marketing-kit-overview.png)
+
+![AI Form Filler marketing showcase](./assets/marketing/marketing-kit-showcase.png)
+
 ## Features
 
 - Google Forms support with priority handling for common field types
